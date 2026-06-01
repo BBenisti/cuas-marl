@@ -1,0 +1,16 @@
+# RL core
+numpy>=1.24
+torch>=2.1
+gymnasium>=0.29
+pettingzoo>=1.24
+
+# Config & logging
+pyyaml>=6.0
+tensorboard>=2.15
+tqdm>=4.66
+
+# Visualisation
+matplotlib>=3.8
+
+# Code quality / tests
+pytest>=8.0

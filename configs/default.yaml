@@ -1,0 +1,69 @@
+# Reference configuration. Each experiment inherits/overrides this file.
+# All quantities are in normalised arena units (see SPECIFICATION.md, section 13).
+experiment_name: default
+
+env:
+  arena_size: 100.0          # square arena side; centre at (50, 50)
+  zone_radius: 10.0          # civilian area (disk) radius, centred
+  n_defenders: 3
+  n_attackers: 12            # swarm size = primary difficulty knob
+  max_steps: 200
+  seed: 0
+  engagement_mode: auto      # auto (baseline) | explicit (Phase 5: WTA)
+
+  # Observation shaping (partial observability)
+  max_threats_obs: 5         # nearest detected threats encoded per defender
+  max_allies_obs: 2          # nearest allies encoded per defender
+
+  # Threat (scripted) parameters
+  threat_speed_min: 0.30
+  threat_speed_max: 0.40
+  spawn_radius_frac: 0.48    # threats spawn on a circle at this fraction of arena
+  defender_init_radius: 25.0 # defenders start dispersed on a ring around the zone
+
+  # Homogeneous interceptor profile (baseline). Phase 5 replaces this single
+  # entry with a list of profiles (the layered defense in depth).
+  interceptor:
+    v_max: 0.6
+    r_detect: 28.0           # detection radius (sees) -- must exceed r_engage
+    r_engage: 9.0            # engagement radius (neutralises)
+    cooldown: 5              # steps between engagements
+    ammo: 1000               # generous in baseline; finite/heterogeneous in Phase 5
+    p_hit: 0.9               # engagement success probability
+
+# Reward weights. Strict priority: leak dominates. Tuned empirically (notebook 01).
+reward:
+  leak: 100.0                # penalty when a threat reaches the civilian area
+  kill_base: 2.0             # base reward per neutralised threat
+  kill_distance: 8.0         # extra reward scaled by interception distance (far = more)
+  debris: 20.0               # penalty for intercepting over/near the civilian area
+  debris_radius: 16.0        # "over the area" = within this distance of the centre
+  cost_shot: 0.1             # per fired engagement
+  cost_step: 0.0             # per time step (off by default)
+  shaping_coef: 5.0          # potential-based shaping weight (0 = off)
+  shaping_gamma: 0.99        # discount used in the shaping term
+
+training:
+  algo: random               # random | qmix | mappo  (Phase 2+)
+  total_steps: 0
+  lr: 0.0005
+  gamma: 0.99
+
+logging:
+  backend: tensorboard
+  log_dir: runs/
+
+# Independent Q-Learning (Phase 2) hyperparameters.
+iql:
+  n_episodes: 400
+  hidden: 128
+  lr: 0.0005
+  gamma: 0.99
+  buffer_size: 100000
+  batch_size: 128
+  learning_starts: 1000
+  target_update_freq: 500
+  epsilon_start: 1.0
+  epsilon_end: 0.05
+  epsilon_decay_steps: 20000
+  reward_scale: 0.1

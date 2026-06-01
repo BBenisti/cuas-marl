@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Experiments / training artifacts
+runs/
+logs/
+checkpoints/
+wandb/
+*.pt
+*.ckpt
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
